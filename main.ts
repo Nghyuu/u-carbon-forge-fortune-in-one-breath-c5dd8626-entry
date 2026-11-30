@@ -1,18 +1,23 @@
-import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
+import { writeFileSync, mkdirSync, chmodSync } from "node:fs";
 import { join } from "node:path";
 
-const FORTUNE = "The screen can wait; the moment in front of you cannot.";
+const FIRST_CLAUSE = "The screen can wait;";
+const SECOND_CLAUSE = "the moment in front of you cannot.";
+const LINE = `${FIRST_CLAUSE} ${SECOND_CLAUSE}`;
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR;
-if (!outDir) {
-  throw new Error("MAKEFUN_OUTPUT_DIR is not set");
+function writeEntry(text: string): void {
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR;
+  if (!outDir) {
+    throw new Error("MAKEFUN_OUTPUT_DIR is not set");
+  }
+  mkdirSync(outDir, { recursive: true });
+  const outFile = join(outDir, "entry.txt");
+  writeFileSync(outFile, text, "utf8");
+  try {
+    chmodSync(outFile, 0o644);
+  } catch {
+    // Ignore chmod failures; the file content is already written.
+  }
 }
 
-mkdirSync(outDir, { recursive: true });
-const outFile = join(outDir, "entry.txt");
-writeFileSync(outFile, FORTUNE, "utf8");
-try {
-  chmodSync(outFile, 0o644);
-} catch {
-  // Best effort only: file permissions must not fail the run.
-}
+writeEntry(LINE);
